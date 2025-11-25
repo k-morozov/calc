@@ -80,10 +80,10 @@ Expr *Parser::parseFactor() {
     case Token::IDENT:
       Res = new Factor(Factor::Ident, Tok.getText());
       advance(); break;
-    // case Token::L_PAREN:
-    //   advance();
-    //   Res = parseExpr();
-    //   if (!consume(Token::R_PAREN)) break;
+    case Token::L_PAREN:
+      advance();
+      Res = parseExpr();
+      if (!consume(Token::R_PAREN)) break;
     default:
       if (!Res)
         error();

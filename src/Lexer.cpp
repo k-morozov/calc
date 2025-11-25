@@ -57,6 +57,8 @@ void Lexer::next(Token& token) {
         CASE('/', Token::SLASH);
         CASE(':', Token::Token::COLON);
         CASE(',', Token::Token::COMMA);
+        CASE('(', Token::Token::L_PAREN);
+        CASE(')', Token::Token::R_PAREN);
         #undef CASE
         default:
             formToken(token, BufferPtr + 1, Token::UNKNOWN);

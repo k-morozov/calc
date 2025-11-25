@@ -1,12 +1,12 @@
 #include "Sema.h"
 
-#include "llvm/ADT/StringSet.h"
+#include "llvm/ADT/StringMap.h"
 #include "llvm/Support/raw_ostream.h"
 #include <llvm-20/llvm/ADT/StringRef.h>
 
 namespace {
 class DeclCheck : public ASTVisitor {
-    llvm::StringSet<> Scope;
+    llvm::StringMap<size_t> Scope;
     bool HasError;
 
     enum ErrorType { Twice, Not};
@@ -30,13 +30,28 @@ public:
         }
         if (!Scope.contains(Node.getVal())) {
             Error(ErrorType::Not, Node.getVal());
+        } else {
+            Scope[Node.getVal()]++;
         }
     }
-    void visit(BinaryOp &) override {}
+
+    void visit(BinaryOp &Node) override {
+        if (auto *node = Node.getLeft()) {
+            node->accept(*this);
+        } else {
+            HasError = true;
+        }
+
+        if (auto *node = Node.getRight()) {
+            node->accept(*this);
+        } else {
+            HasError = true;
+        }
+    }
 
     void visit(WithDecl &Node) override {
         for (auto I = Node.begin(), E = Node.end(); I != E; ++I) {
-            if (!Scope.insert(*I).second) {
+            if (!Scope.insert(std::make_pair(*I, 0)).second) {
                 Error(ErrorType::Twice, *I);
             }
         }
@@ -45,6 +60,12 @@ public:
             Node.getExpr()->accept(*this);
         } else {
             HasError = true;
+        }
+
+        for (const auto& [V, c] : Scope) {
+            if (0 == c) {
+                llvm::outs() << "Variable " << V << " is not used.\n";
+            }
         }
     }
 };

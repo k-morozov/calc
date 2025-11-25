@@ -71,7 +71,7 @@ public:
         V = Builder.CreateNSWAdd(Left, Right);
         break;
       case BinaryOp::Minus:
-        V = Builder.CreateNSWAdd(Left, Right);
+        V = Builder.CreateNSWSub(Left, Right);
         break;
       case BinaryOp::Multi:
         V = Builder.CreateNSWMul(Left, Right);
